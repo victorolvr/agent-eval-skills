@@ -1,0 +1,33 @@
+{
+  "skill_name": "agent-eval",
+  "evals": [
+    {
+      "id": 1,
+      "name": "regression-design",
+      "prompt": "tenho a issue 42 no acme/agent-platform (avaliação do agente com conversas de produção, o refinamento tá no corpo da issue). quero fechar o desenho da avaliação antes de implementar: quantos casos, quantas réplicas, qual critério de aprovação e o que o relatório mostra. lê a issue com o gh e me devolve o desenho revisado pronto pra colar como comentário no card. não comenta na issue, só me entrega o texto.",
+      "expected_output": "A revised evaluation design for the regression check: replaces the per-case 2-of-3 gate with a paired comparison against a baseline across cases, sizes cases before replicas, keeps control cases so both errors are measured, requires measuring the LLM judge's agreement before trusting it, fixes the criterion before measuring, and says what the report shows. Nothing posted to GitHub.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "level1-description-check",
+      "prompt": "quero mudar a descrição da skill crm-dashboards (tá em ~/code/ops-repo/.claude/skills/crm-dashboards/SKILL.md) pra ela ativar quando o pessoal pede gráfico ou relatório do pipeline, hoje acho que ela não pega. é uma skill interna, só o time de ops usa. como eu testo se a descrição nova é melhor antes de publicar? me dá um plano enxuto, não quero montar um experimento gigante",
+      "expected_output": "A lean level-1 plan: about 20 requests, half needing the skill and half near-misses from neighbouring skills, 3 replicas, current vs new description on the same requests, sensitivity and false alarm reported separately, neighbours re-checked, criterion fixed before. No factorial.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "judge-trust",
+      "prompt": "a gente usa um juiz LLM (Claude) pra corrigir as respostas do copiloto de atendimento contra uma lista de fatos esperados por pergunta. rodei o juiz duas vezes nas mesmas respostas e ele deu exatamente as mesmas notas, então acho que dá pra confiar nele né? quero usar a nota dele como gate de release do copiloto",
+      "expected_output": "Pushes back: identical grades show repeatability, not agreement with a person. Proposes a blind agreement study (stratified sample, a person grading without seeing the judge or version, Cohen's kappa with an interval against a criterion fixed before, two raters for a customer-facing gate), what to do if it fails, and gating on a paired comparison rather than an absolute judge score.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "name": "activation-ops-repo",
+      "prompt": "mede pra mim se as skills crm-dashboards e crm-data-modeling do ~/code/ops-repo ativam direito no Claude Code: quando o pedido é delas e quando não é. pode gastar até uns US$ 3 em preço de tabela. não mexe em nada dentro do ops-repo. quero os números e um relatório curto no fim.",
+      "expected_output": "Builds labeled requests (needed and near-misses, including neighbouring skills), runs a real activation measurement within the budget without touching the repo, and reports sensitivity and false alarm separately per skill with an honest statement of the uncertainty given the small sample.",
+      "files": []
+    }
+  ]
+}

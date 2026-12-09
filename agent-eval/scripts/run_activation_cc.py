@@ -9,9 +9,9 @@ configuration, watches the event stream and stops at the model's first decision.
 real action is executed. One CSV row per run, in the format analyze_activation.py reads.
 
 Usage:
-  uv run scripts/run_activation_cc.py --cases cases.csv --skills-dir path/.claude/skills \
+  uv run scripts/run_activation_cc.py --cases cases.csv --project-dir path/to/repo [--include docs] \
       --replicas 3 --out runs.csv [--configs configs.json] [--set test] [--model ID] \
-      [--prices 5,25,10,0.5 --budget-usd 5] [--max-runs 60] [--workers 4] [--no-mcp] [--env-file vertex.env]
+      [--skills-dir DIR] [--prices IN,OUT,CACHE_WRITE,CACHE_READ --budget-usd 5] [--max-runs 60] [--workers 4] [--no-mcp] [--env-file vertex.env]
 
 cases.csv columns: case_id, prompt, target_skill, needed (1/0); optional: set, origin.
 configs.json (optional; one config called "baseline" when absent):
@@ -28,6 +28,8 @@ import argparse
 import csv
 import json
 import random
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -45,13 +47,28 @@ from cc_stream import (Usage, build_catalog, build_cmd, child_env, claude_versio
 EXPLORE = {"Glob", "Grep", "LS", "Read", "ToolSearch"}
 
 BASE_COLUMNS = ["run_id", "config", "case_id", "replica", "target_skill", "needed", "set", "origin", "used",
-                "outcome", "other_skill", "first_action", "skills_read", "model_calls", "catalog_size",
+                "outcome", "other_skill", "first_action", "skills_read", "exploration", "model_calls", "catalog_size",
                 "input_tokens", "cache_write_tokens", "cache_read_tokens", "output_tokens", "cost_usd",
                 "latency_s", "model", "claude_version", "started_at", "error"]
 
 
 def reads_target(path: str, target: str) -> bool:
     return path.replace("\\", "/").rstrip("/").endswith(f"/{target}/SKILL.md")
+
+
+# shell commands that only look around; a chain made only of these is exploration, like Glob or Grep
+READ_ONLY_SHELL = {"ls", "cat", "head", "tail", "grep", "rg", "find", "tree", "wc", "pwd", "file", "stat", "less",
+                   "echo", "cd", "realpath", "basename", "dirname", "sort", "uniq", "jq"}
+
+
+def is_read_only(command: str) -> bool:
+    if re.search(r"(^|[^2&])>|\btee\b|-delete|-exec|\bsed\s+-i", command):
+        return False
+    for part in re.split(r"&&|\|\||;|\|", command):
+        words = [w for w in part.strip().split() if "=" not in w.split("/")[0] or w.startswith("-")]
+        if words and Path(words[0]).name not in READ_ONLY_SHELL:
+            return False
+    return True
 
 
 def skill_of(path: str) -> str:
@@ -63,7 +80,7 @@ def run_one(prompt: str, target: str, sandbox: Path, *, model, no_mcp, env, time
     """Run one request and classify the first decision about the target skill."""
     proc = subprocess.Popen(build_cmd(prompt, model=model, no_mcp=no_mcp), cwd=sandbox,
                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=env)
-    r = {"used": 0, "outcome": "", "other_skill": "", "first_action": "", "skills_read": [],
+    r = {"used": 0, "outcome": "", "other_skill": "", "first_action": "", "skills_read": [], "exploration": [],
          "model_calls": 0, "catalog_size": "", "error": "", "model_seen": ""}
     usage = Usage()
     blocks: dict[int, dict] = {}
@@ -125,11 +142,16 @@ def run_one(prompt: str, target: str, sandbox: Path, *, model, no_mcp, env, time
                             r["skills_read"].append(skill_of(path))
                     if name == "Bash":
                         command = str(inp.get("command", ""))
-                        if f"/{target}/SKILL.md" in command:
+                        if f"{target}/SKILL.md" in command:
                             r["used"], r["outcome"] = 1, "used"
-                        else:
-                            r["outcome"], r["first_action"] = "first_action", "Bash"
-                        break
+                            break
+                        if not is_read_only(command):
+                            r["outcome"], r["first_action"] = "first_action", "Bash: " + command[:80]
+                            break
+                        r["skills_read"] += re.findall(r"([\w.-]+)/SKILL\.md", command)
+                        r["exploration"].append("Bash: " + command[:80])
+                    if name != "Bash":
+                        r["exploration"].append(name)
                     message_tools.append(name)
                 elif t == "message_delta":
                     usage.add_output(se.get("usage", {}))
@@ -150,6 +172,7 @@ def run_one(prompt: str, target: str, sandbox: Path, *, model, no_mcp, env, time
         stop(proc)
     r["usage"] = usage
     r["skills_read"] = ";".join(dict.fromkeys(r["skills_read"]))
+    r["exploration"] = " | ".join(r["exploration"])[:300]
     return r
 
 
@@ -163,7 +186,11 @@ def load_configs(path: str | None) -> tuple[dict, dict]:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--cases", required=True)
-    ap.add_argument("--skills-dir", required=True, help="folder with one subfolder per skill (the catalog)")
+    ap.add_argument("--skills-dir", help="folder with one subfolder per skill (the catalog)")
+    ap.add_argument("--project-dir", help="project to mirror: its .claude/skills (with loose files such as a routing "
+                    "table), .claude/settings.json and CLAUDE.md go into the sandbox")
+    ap.add_argument("--include", action="append", default=[],
+                    help="extra path of --project-dir to copy into the sandbox (repeatable), e.g. docs")
     ap.add_argument("--configs")
     ap.add_argument("--replicas", type=int, default=3)
     ap.add_argument("--set", dest="only_set", help="run only cases whose `set` column has this value")
@@ -182,6 +209,10 @@ def main() -> None:
     a = ap.parse_args()
 
     prices = parse_prices(a.prices)
+    project = Path(a.project_dir).expanduser() if a.project_dir else None
+    if not a.skills_dir and not project:
+        sys.exit("give --skills-dir or --project-dir")
+    skills_dir = a.skills_dir or str(project / ".claude" / "skills")
     if a.budget_usd is not None and not prices:
         sys.exit("--budget-usd needs --prices to estimate cost")
     configs, levels = load_configs(a.configs)
@@ -211,9 +242,24 @@ def main() -> None:
     sandboxes: dict[str, Path] = {}
     for name, cfg in configs.items():
         box = Path(tmp.name) / name
-        build_catalog(box, cfg.get("skills_dir", a.skills_dir), include=cfg.get("include_skills"),
+        source = cfg.get("skills_dir", skills_dir)
+        build_catalog(box, source, include=cfg.get("include_skills"),
                       exclude=cfg.get("exclude_skills"), overrides=cfg.get("description_overrides"))
-        context = cfg.get("context_file", a.context_file)
+        for loose in Path(source).expanduser().iterdir():
+            if loose.is_file():
+                shutil.copy2(loose, box / ".claude" / "skills" / loose.name)
+        if project:
+            if (project / ".claude" / "settings.json").is_file():
+                shutil.copy2(project / ".claude" / "settings.json", box / ".claude" / "settings.json")
+            for rel in a.include:
+                src = project / rel
+                if src.is_dir():
+                    shutil.copytree(src, box / rel, dirs_exist_ok=True)
+                elif src.is_file():
+                    (box / rel).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(src, box / rel)
+        context = cfg.get("context_file", a.context_file or (str(project / "CLAUDE.md")
+                                                              if project and (project / "CLAUDE.md").is_file() else None))
         if context:
             (box / "CLAUDE.md").write_text(Path(context).expanduser().read_text())
         sandboxes[name] = box
@@ -253,6 +299,7 @@ def main() -> None:
                    "target_skill": case["target_skill"], "needed": case["needed"], "set": case.get("set", ""),
                    "origin": case.get("origin", ""), "used": r["used"], "outcome": r["outcome"],
                    "other_skill": r["other_skill"], "first_action": r["first_action"], "skills_read": r["skills_read"],
+                   "exploration": r["exploration"],
                    "model_calls": r["model_calls"], "catalog_size": r["catalog_size"], "input_tokens": usage.input,
                    "cache_write_tokens": usage.cache_write, "cache_read_tokens": usage.cache_read,
                    "output_tokens": usage.output, "cost_usd": "" if cost is None else round(cost, 5),

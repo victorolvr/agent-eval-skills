@@ -17,7 +17,8 @@ arms.json:
   {"arms": {"without_skill": {"skills_dir": null},
             "with_skill": {"skills_dir": "path/.claude/skills", "include_skills": ["my-skill"], "pin": "my-skill"}}}
   Per arm, also: description_overrides, exclude_skills, model, context_file, tools ("Read,Grep,WebSearch"),
-  append_system_prompt. `pin` invokes the skill as /my-skill, so the comparison measures execution only and
+  append_system_prompt, cli_args (extra `claude` flags, e.g. ["--permission-mode", "auto"] for agentic tasks that
+  must run commands; headless runs otherwise deny every tool that needs approval). `pin` invokes the skill as /my-skill, so the comparison measures execution only and
   not whether the model would have chosen the skill (that is the activation question, measured apart).
 """
 
@@ -173,6 +174,7 @@ def main() -> None:
                     extra += ["--tools", arm["tools"]]
                 if arm.get("append_system_prompt"):
                     extra += ["--append-system-prompt", arm["append_system_prompt"]]
+                extra += arm.get("cli_args", [])
                 prompt = f"/{arm['pin']} {case['prompt']}" if arm.get("pin") else case["prompt"]
                 started = datetime.now(timezone.utc).isoformat(timespec="seconds")
                 t0 = time.time()

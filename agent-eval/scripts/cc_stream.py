@@ -52,6 +52,10 @@ def load_env_file(path: str | Path) -> dict[str, str]:
 def child_env(env_file: str | None = None) -> dict[str, str]:
     # CLAUDECODE blocks nesting `claude -p` inside a Claude Code session; the guard is for terminals
     env = {k: v for k, v in os.environ.items() if k != "CLAUDECODE"}
+    # each run is a new session whose prompt differs from the last one by a per-session path, so ~17k tokens
+    # are written to the cache every run; a 5-minute cache costs 1.25x input to write instead of 2x for 1 hour,
+    # and replicas run back to back, so 5 minutes is enough (measured: US$ 0.091 vs 0.141 per warm run)
+    env.setdefault("FORCE_PROMPT_CACHING_5M", "1")
     if env_file:
         env.update(load_env_file(env_file))
     return env

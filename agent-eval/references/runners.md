@@ -34,6 +34,11 @@ plus whatever helps (tools used, skills used, cost, model).
 `.claude/skills` holds the configuration's catalog, copied from `--skills-dir` (or each config's
 `skills_dir`), with optional description overrides. The real repository is never touched.
 
+- **Mirror the project, not just the skills.** `run_activation_cc.py --project-dir <repo>` copies the repo's
+  `.claude/skills` (loose files too, such as a routing table the instructions point to), `.claude/settings.json`
+  (an `effortLevel` there changes behaviour) and `CLAUDE.md`. Add folders the agent would explore with
+  `--include docs` (repeatable). Without them, an agent that explores before deciding finds an empty sandbox.
+
 - **What is in the catalog.** Skills installed for the user (`~/.claude/skills`) and by plugins load too: they
   are part of what the model chooses from, as in real use. `catalog_size` in runs.csv records how many skills
   the session listed. If the target skill also exists at user level under the same name, remove one copy first.
@@ -44,17 +49,21 @@ plus whatever helps (tools used, skills used, cost, model).
 - **Project instructions.** `--context-file` copies a CLAUDE.md into the sandbox. Use the target repo's file
   when its instructions mention the skills.
 - **Activation detection.** The runner reads the event stream. `Skill` invocations, `Read` of a SKILL.md and
-  `Bash` commands that open the target's SKILL.md count as loading it; `Glob`, `Grep`, `LS`, `ToolSearch` and
-  reads of other skills are exploration and let the decision continue; any other tool, a text answer or the
-  call cap ends it. The process is killed before the first real tool runs.
+  `Bash` commands that open the target's SKILL.md count as loading it; `Glob`, `Grep`, `LS`, `ToolSearch`,
+  reads of other skills and read-only shell chains (`ls && grep ...`, `cat docs/x.md`) are exploration and let
+  the decision continue (logged in `exploration`); any other tool, a text answer or the call cap ends it, with
+  the shell command recorded in `first_action`. The process is killed before the first real tool runs.
 - **Resuming.** Run IDs are `config|case_id|replica`; rerunning skips those already in the output.
 - **Order.** Cells (case x configuration) run in random order; the replicas of a cell run back to back.
 
 ## Cost
 
 Claude Code reports cost at list price even on a subscription plan; on a subscription the runs spend the plan's
-usage limits instead of money. Each `claude -p` is a new session: with a large model and a large catalog, an
-activation decision cost about US$ 0.15 (roughly 17k tokens written to the prompt cache and 30k read per run).
+usage limits instead of money. Each `claude -p` is a new session, and the system prompt carries a per-session
+path before the skill list, so every run rewrites the cache from that point (about 17k tokens with no MCP
+servers, more with them). The runners set `FORCE_PROMPT_CACHING_5M=1`, which writes a 5-minute cache at 1.25x
+the input price instead of a 1-hour cache at 2x: a warm activation decision with a large model went from
+US$ 0.14 to US$ 0.09. Set the variable to 0 in `--env-file` to keep the 1-hour cache.
 A comparison run costs more, as the agent goes to the end. So:
 
 - price 3 to 5 runs first (`cost_usd` column) and size replicas and cases with that number;
