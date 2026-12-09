@@ -1,0 +1,5 @@
+case_id,prompt,target_skill,needed,origin,group
+c001,"build a dashboard in the CRM with weekly won deals per rep and a conversion-rate KPI",crm-dashboards,1,real,g1
+c002,"can you chart deals won per salesperson by week? the manager wants it on the CRM home",crm-dashboards,1,emulated,g1
+c003,"I need a new field on the Deal object to store the loss reason, how do I add it without duplicating data?",crm-dashboards,0,real,g2
+c004,"what is our churn rate this quarter? just the number",crm-dashboards,0,real,g3

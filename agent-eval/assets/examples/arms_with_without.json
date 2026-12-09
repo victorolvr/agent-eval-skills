@@ -1,0 +1,6 @@
+{
+  "arms": {
+    "without_skill": {"skills_dir": null},
+    "with_skill": {"skills_dir": "~/code/my-repo/.claude/skills", "include_skills": ["my-skill"], "pin": "my-skill"}
+  }
+}

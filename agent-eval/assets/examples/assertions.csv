@@ -1,0 +1,4 @@
+assertion_id,case_id,grader,text,pattern,polarity
+q01-a1,q01,code,"The answer links the official pricing page","developers\.example\.com/docs/[^ )]*pricing",positive
+q01-a2,q01,judge,"The answer says templates are billed per delivered message, not per conversation",,positive
+q01-a3,q01,judge,"The answer does not present per-conversation billing as the current model",,negative

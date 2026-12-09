@@ -1,0 +1,11 @@
+{
+  "levels": {"description": ["current", "optimized"], "model": ["production", "alternative"]},
+  "configs": {
+    "cur-prod": {"factors": {"description": "current", "model": "production"}, "model": "claude-sonnet-5-5"},
+    "cur-alt": {"factors": {"description": "current", "model": "alternative"}, "model": "claude-opus-5-5"},
+    "opt-prod": {"factors": {"description": "optimized", "model": "production"}, "model": "claude-sonnet-5-5",
+                 "description_overrides": {"crm-dashboards": "Build dashboards, charts and KPIs from CRM data ..."}},
+    "opt-alt": {"factors": {"description": "optimized", "model": "alternative"}, "model": "claude-opus-5-5",
+                "description_overrides": {"crm-dashboards": "Build dashboards, charts and KPIs from CRM data ..."}}
+  }
+}
