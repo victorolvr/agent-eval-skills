@@ -8,6 +8,7 @@ about what a skill does once loaded, pin the skill so activation does not mix in
 - Arms
 - Assertions
 - Metrics
+- Ablation (does the skill still earn its tokens?)
 - Regression checks across releases
 - Baseline: run it alongside, or reuse a stored one?
 - The gate: approve, reject, or not decided
@@ -64,6 +65,20 @@ throughput limit was hit".
 reader sees what pairing buys. If a judge graded part of the assertions and a person replaced it on some
 (`--human`), it repeats the numbers with the judge alone: the conclusion should not hinge on the swap.
 
+## Ablation (does the skill still earn its tokens?)
+
+Foundation models improve over time, and skills accumulate workarounds for old weaknesses. When a new model
+lands, run an ablation comparison on the same cases:
+
+- **Full skill vs without skill:** checks whether the skill still adds value over the base model.
+- **Full skill vs stripped skill:** removes a block of instructions or references to see if every section still
+  carries its weight.
+
+Because ablation is a paired comparison, use `analyze_comparison.py` with the full skill as baseline (or the
+stripped version as baseline) and check both quality and operational metrics (`model_calls`, `cost_usd`, tool
+errors). If the interval rules out a meaningful gain from keeping the instructions, cut them and save the
+context window.
+
 ## Regression checks across releases
 
 For agents that change often (new prompt, new model adapter, new tools), the comparison runs again at each
@@ -75,9 +90,11 @@ release against a baseline:
   A read with different arguments or an unrecorded tool marks the case as *diverged*. A write is recorded and
   ends the run, never executed. A diverged case that the deterministic check cannot decide is *inconclusive*,
   not failed.
-- **Label what was right**: act (the request was complete), ask (data was missing), answer (text only). Include
-  **control cases** where asking was right, otherwise a fix for "announces and stops" can turn into "acts
-  without asking": the two errors again.
+- **Measure both error directions with control cases.** Define the expected behaviour per turn and include
+  controls for the opposite failure mode. For example, in an action-taking agent, label whether the right action
+  was *act* (request complete), *ask* (data missing), or *answer* (text only), and include cases where asking
+  was right—otherwise a fix for hesitating can turn into acting without asking. In a RAG or coding agent, pair
+  answerable requests with out-of-scope or ambiguous ones so a fix for refusals does not inflate hallucinations.
 - **Decide on the paired difference against the baseline**, across cases, with its interval, not on per-case
   "2 of 3". A case that truly succeeds 70% of the time fails a 2-of-3 gate 22% of the time, so a gate built
   from per-case verdicts flags noise. Use per-case results to *find* what to look at: a case that went from

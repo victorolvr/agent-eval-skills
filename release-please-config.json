@@ -20,6 +20,10 @@
         {
           "type": "generic",
           "path": "skills/agent-eval/SKILL.md"
+        },
+        {
+          "type": "generic",
+          "path": "skills/agent-eval-continuous/SKILL.md"
         }
       ]
     }

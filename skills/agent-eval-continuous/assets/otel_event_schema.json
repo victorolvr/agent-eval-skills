@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/victorolvr/agent-eval-skills/schemas/otel-turn-event.v1.json",
+  "title": "AgentEvalTurnTelemetryEvent",
+  "description": "Privacy-first per-turn telemetry contract compatible with OpenTelemetry GenAI attributes, OTLP exports, and scripts/analyze_drift.py. Never include raw prompt text, file contents, or customer PII.",
+  "type": "object",
+  "required": [
+    "timestamp",
+    "turn_id",
+    "model",
+    "skill",
+    "invocation_mode",
+    "tool_calls",
+    "tool_errors",
+    "escalated"
+  ],
+  "properties": {
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC ISO-8601 timestamp when the turn completed."
+    },
+    "turn_id": {
+      "type": "string",
+      "description": "Unique identifier for this turn; joins asynchronous outcome events without exposing PII."
+    },
+    "session_id": {
+      "type": "string",
+      "description": "Session or conversation identifier (internal/hashed)."
+    },
+    "environment": {
+      "type": "string",
+      "enum": ["prod", "staging", "local"],
+      "default": "prod"
+    },
+    "tenant_id": {
+      "type": "string",
+      "description": "Internal or hashed tenant identifier for multi-tenant deployments."
+    },
+    "app_version": {
+      "type": "string",
+      "description": "Release tag or git SHA of the agent runtime."
+    },
+    "model": {
+      "type": "string",
+      "description": "Resolved model id (maps to OpenTelemetry gen_ai.response.model)."
+    },
+    "request_model": {
+      "type": "string",
+      "description": "Requested model alias before provider resolution (maps to gen_ai.request.model)."
+    },
+    "catalog_hash": {
+      "type": "string",
+      "description": "Short hash of the active skill catalog visible to the model on this turn."
+    },
+    "catalog_size": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of skills available in the catalog on this turn."
+    },
+    "skill": {
+      "type": "string",
+      "description": "Skill loaded on this turn, or 'none' if no skill was loaded (maps to agent.skill.name)."
+    },
+    "skill_version": {
+      "type": "string",
+      "description": "Semantic version or content hash of the loaded skill (maps to agent.skill.version)."
+    },
+    "skill_owner": {
+      "type": "string",
+      "enum": ["platform", "tenant", "local", "none"],
+      "description": "Whether the loaded skill is a platform default or a tenant-defined custom skill."
+    },
+    "invocation_mode": {
+      "type": "string",
+      "enum": ["autonomous", "explicit", "forced", "none"],
+      "description": "How the skill was loaded: chosen autonomously by the model, explicitly invoked by the user, forced by platform routing, or none."
+    },
+    "tool_calls": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tool_errors": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tool_error_names": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Tool names or normalized error categories only; no arguments or payloads."
+    },
+    "escalated": {
+      "type": "integer",
+      "enum": [0, 1],
+      "description": "1 if the turn escalated/handed off to a human or triggered fallback, else 0."
+    },
+    "user_negative": {
+      "type": "integer",
+      "enum": [0, 1],
+      "description": "1 if the user gave negative feedback, abandoned, or immediately retried, else 0."
+    },
+    "online_judge_failed": {
+      "type": ["integer", "null"],
+      "enum": [0, 1, null],
+      "description": "Optional shadow-judge result on sampled turns (1 = failed rubric, 0 = passed, null = not judged)."
+    },
+    "input_tokens": { "type": "integer", "minimum": 0 },
+    "output_tokens": { "type": "integer", "minimum": 0 },
+    "cache_read_tokens": { "type": "integer", "minimum": 0 },
+    "latency_ms": { "type": "number", "minimum": 0 },
+    "cost_usd": { "type": "number", "minimum": 0 }
+  },
+  "additionalProperties": false
+}

@@ -97,6 +97,9 @@ The model must be enabled in that project or account. Try one run with a short t
 ## Writing a runner for another harness
 
 For an agent platform of your own (SDK, Deep Agents, an API loop), the runner is usually the part to write.
+Grading and analysis already work without Claude Code: `grade.py` accepts `--judge-backend openai|anthropic|gemini|cmd`
+(plus `--judge-base-url` for OpenRouter, LiteLLM, vLLM or Ollama), and every `analyze_*.py` script reads plain
+CSV/JSONL.
 
 1. **Use the production code path** to build the request: same instructions, catalog, tools and
    personalization as users get. Freeze what varies by itself: a fixed clock in the prompt, a fixed name, a

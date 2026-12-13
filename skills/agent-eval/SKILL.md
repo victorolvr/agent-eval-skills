@@ -9,9 +9,10 @@ description: >-
   cost of an undetected error. Use it whenever the user wants to evaluate, test, benchmark, compare or
   regression-test a skill or agent, asks whether a change made it better, sets up evals or an LLM-as-judge,
   or sizes an eval set, even if they never say "statistics" (also "avaliar skill", "eval do agente", "a skill
-  não ativa", "o agente piorou?").
+  não ativa", "o agente piorou?"). For live production instrumentation (hooks, OpenTelemetry), SPC drift
+  monitoring, or sampling production logs into eval sets, use `agent-eval-continuous`.
 license: Apache-2.0
-compatibility: Python 3.10+ (uv recommended) for the scripts; Claude Code CLI for the bundled runners; R with lme4 only for the optional glmm.R.
+compatibility: Python 3.10+ (uv recommended) for the scripts; Claude Code CLI for the bundled runners (grade.py also supports OpenAI-compatible, Anthropic, Gemini APIs and custom commands); R with lme4 only for the optional glmm.R.
 metadata:
   version: "0.4.1" # x-release-please-version
 ---

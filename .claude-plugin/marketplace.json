@@ -1,6 +1,6 @@
 {
   "name": "agent-eval-skills",
-  "description": "Agent Skills for evaluating LLM agents and skills with designed experiments and measurement-system analysis.",
+  "description": "Agent Skills for evaluating and monitoring LLM agents with quality engineering: designed experiments (DOE), measurement-system analysis (MSA), and continuous production SPC with Hooks and OpenTelemetry.",
   "owner": {
     "name": "Victor Oliveira Gonçalves",
     "url": "https://github.com/victorolvr"

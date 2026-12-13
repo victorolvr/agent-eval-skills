@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "agent-eval",
   "version": "0.4.1",
-  "description": "Design, run and analyze evaluations of LLM agents and Agent Skills that hold up statistically: activation, paired comparisons, judge agreement, sample size.",
+  "description": "Quality engineering for LLM agents and Agent Skills: offline designed experiments and judge calibration (DOE + MSA) plus production observability, SPC drift monitoring, and continuous eval loops (Hooks + OpenTelemetry).",
   "author": {
     "name": "Victor Oliveira Gonçalves",
     "url": "https://github.com/victorolvr"
@@ -15,6 +15,9 @@
     "agent-skills",
     "llm-judge",
     "design-of-experiments",
-    "statistics"
+    "statistics",
+    "opentelemetry",
+    "continuous-eval",
+    "spc"
   ]
 }

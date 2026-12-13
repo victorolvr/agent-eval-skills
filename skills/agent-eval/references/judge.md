@@ -13,7 +13,9 @@ checked in an attribute agreement study (AIAG MSA manual).
   context would leak into later ones.
 - **Evidence.** The judge quotes the passage that decided each assertion; disagreements become readable.
 - **A different model family from the agent**, when possible, to avoid any self-preference. Zheng et al. (2023)
-  could not confirm such a bias, so this is caution, not a known effect.
+  could not confirm such a bias, so this is caution, not a known effect. `grade.py` supports `--judge-backend`
+  with `claude-cli`, `openai` (any OpenAI-compatible endpoint), `anthropic`, `gemini`, or `cmd` so the judge
+  does not need to share a provider or CLI with the agent under test.
 
 ## Agreement study
 
