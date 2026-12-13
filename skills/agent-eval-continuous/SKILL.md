@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 compatibility: Python 3.10+ (uv recommended) for the scripts; works with any OpenTelemetry backend or local JSONL/CSV logs.
 metadata:
-  version: "0.4.1" # x-release-please-version
+  version: "0.5.0" # x-release-please-version
 ---
 
 # Agent eval continuous
