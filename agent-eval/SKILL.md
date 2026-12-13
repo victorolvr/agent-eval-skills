@@ -12,7 +12,7 @@ description: >-
   não ativa", "o agente piorou?").
 compatibility: Python 3.10+ (uv recommended) for the scripts; Claude Code CLI for the bundled runners; R with lme4 only for the optional glmm.R.
 metadata:
-  version: "0.1"
+  version: "0.2"
 ---
 
 # Agent eval
@@ -43,6 +43,29 @@ Before any run, settle these four points with the user and write them down. Most
 4. **The acceptance criterion, fixed now.** For example: "adopt B if sensitivity rises and the false-alarm
    interval excludes an increase above 5 points"; "keep the judge if kappa against the person is at least 0.61".
    A criterion chosen after seeing the data fits the data.
+
+## Measure the current state before changing anything
+
+A request like "the skill does not activate" or "the agent got worse" often rests on one or two runs someone
+remembers. Before rewriting a description, a prompt or a skill, run the current version on the requests that
+motivated the complaint, a few times each. Two outcomes are common, and both save work: the current version
+already handles them (the complaint was an isolated failure, and a rewrite would be tampering, see principle 6),
+or it fails in a specific way that tells you what to change. Those runs are also the baseline the change will be
+compared against. This check takes minutes; put it first in any plan that proposes a change.
+
+## Size the answer to the level
+
+What you hand back should cost the user about as much to read as the evaluation is worth. Someone who asks for
+a lean check of an internal skill and receives a long plan will not run it, and an evaluation nobody runs
+protects nothing.
+
+- **Level 1:** the plan fits on one screen: the decision and the criterion in two lines, the cases as a short
+  table or a file, the commands to run, and how to read the result. Aim for about 20 cases; do not add cases,
+  sets or power tables beyond what the level asks. Leave the full plan template for levels 2 and 3. Mention
+  in one line what a higher level would add, and let the user ask for it.
+- **Levels 2 and 3:** use `assets/eval_plan_template.md` in full; the detail is what makes the result defensible.
+- At any level, lead with the recommendation and the numbers the decision needs; background and method go
+  after, or in a file.
 
 ## Why each step exists
 
@@ -77,8 +100,10 @@ Before any run, settle these four points with the user and write them down. Most
 
 ## Workflow
 
-1. **Plan.** Fill `assets/eval_plan_template.md` with the four points above, the cases, conditions, replicas,
-   metrics, budget and what gets frozen. Show it to the user before spending money.
+1. **Plan.** Start with the check of the current state (above). Then write the plan at the size the level
+   asks: one screen at level 1, `assets/eval_plan_template.md` in full at levels 2 and 3 (the four points
+   above, the cases, conditions, replicas, metrics, budget and what gets frozen). Show it to the user before
+   a large batch.
 2. **Cases.** Prefer real requests (chat logs, tickets, conversation history) to invented ones. Invented
    requests come out cleaner and easier, so record `origin` (real or emulated) and also analyze real cases
    alone. Remove personal and customer data before cases land in shared files. If an LLM proposes labels, a

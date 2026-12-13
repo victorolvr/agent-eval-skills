@@ -77,6 +77,9 @@ The standard loop (agentskills.io "Optimizing descriptions", and `skill-creator`
 labeled queries, 3 runs each, 0.5 threshold per query, 60/40 train/validation, up to 5 rewrites proposed from
 the training failures, best rewrite chosen on validation. Keep it, and add:
 
+0. **Measure the current description first**, on the requests behind the complaint. If it already activates on
+   them, there is nothing to optimize, and the next question is where those requests really went (another
+   skill, a different product or repository). If it fails, the failures say what the rewrite must cover.
 1. **Track both errors at every iteration**, not just the pass rate. The guide's advice to make descriptions
    "pushy" and to broaden scope when needed queries fail lowers misses and raises false alarms. One skill went
    from 0.02 to 0.35 false alarm this way while its pass rate on the test set did not move.

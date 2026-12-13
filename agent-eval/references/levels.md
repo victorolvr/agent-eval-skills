@@ -31,6 +31,12 @@ reproduces the study's design, with power computed for that catalog's variances;
 measured. Treat the sizes as starting points, and size your own with a pilot and `power_sim.py` when the
 decision is expensive.
 
+## What the user receives at each level
+
+- Level 1: a one-screen plan and, after the runs, a short table with both rates and one line of verdict.
+- Level 2: the full plan, frozen before the runs, and the report template.
+- Level 3: level 2, plus the record of who labeled and graded what, and the criterion signed off beforehand.
+
 ## Choosing quickly
 
 - Advisory skill used by its author, wrong answers are obvious: level 1.
