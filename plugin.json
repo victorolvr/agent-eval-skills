@@ -8,6 +8,7 @@
     "url": "https://github.com/victorolvr"
   },
   "repository": "https://github.com/victorolvr/agent-eval-skills",
+  "license": "Apache-2.0",
   "keywords": [
     "evaluation",
     "evals",

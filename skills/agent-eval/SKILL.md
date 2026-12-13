@@ -10,6 +10,7 @@ description: >-
   regression-test a skill or agent, asks whether a change made it better, sets up evals or an LLM-as-judge,
   or sizes an eval set, even if they never say "statistics" (also "avaliar skill", "eval do agente", "a skill
   não ativa", "o agente piorou?").
+license: Apache-2.0
 compatibility: Python 3.10+ (uv recommended) for the scripts; Claude Code CLI for the bundled runners; R with lme4 only for the optional glmm.R.
 metadata:
   version: "0.4.0" # x-release-please-version

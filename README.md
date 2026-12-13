@@ -70,6 +70,10 @@ A push to `main` releases on its own when it carries `feat:` or `fix:` commits
 ([Conventional Commits](https://www.conventionalcommits.org)): `fix:` bumps the patch number and `feat:` the
 minor one. The version is written to both plugin manifests and to the skill's frontmatter.
 
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
 ## Status
 
 Draft. Levels 1 and 3 of the protocol were not measured in the source study; treat their sizes as

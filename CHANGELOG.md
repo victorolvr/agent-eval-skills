@@ -5,4 +5,4 @@
 
 ### Features
 
-* install as a plugin in Claude Code, Codex and Antigravity ([c28c508](https://github.com/victorolvr/agent-eval-skills/commit/c28c508e97e2cfeb58e3feb2a589093fa978d57b))
+* install as a plugin in Claude Code, Codex and Antigravity ([1e32eb3](https://github.com/victorolvr/agent-eval-skills/commit/1e32eb38ac8295426420a32357dccce4fbc1c5a1))
