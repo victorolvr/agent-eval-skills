@@ -42,8 +42,10 @@ jobs:
         if: steps.rp.outputs.prs_created == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ fromJSON(steps.rp.outputs.pr).number }}
-        run: gh pr merge "$PR" --merge --repo "$GITHUB_REPOSITORY"
+          # parsed in the shell: an expression with fromJSON here is evaluated even when the step is
+          # skipped, and fails the job on every push that opens no release PR
+          PR_JSON: ${{ steps.rp.outputs.pr }}
+        run: gh pr merge "$(jq -r .number <<< "$PR_JSON")" --merge --repo "$GITHUB_REPOSITORY"
 
       - id: release
         if: steps.rp.outputs.prs_created == 'true'
