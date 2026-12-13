@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 compatibility: Python 3.10+ (uv recommended) for the scripts; Claude Code CLI for the bundled runners; R with lme4 only for the optional glmm.R.
 metadata:
-  version: "0.4.0" # x-release-please-version
+  version: "0.4.1" # x-release-please-version
 ---
 
 # Agent eval
