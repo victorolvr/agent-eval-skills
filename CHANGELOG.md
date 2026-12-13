@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/victorolvr/agent-eval-skills/compare/v0.4.1...v0.5.0) (2026-12-13)
+
+
+### Features
+
+* add agent-eval-continuous skill, multi-provider judge, and visual README ([59971cc](https://github.com/victorolvr/agent-eval-skills/commit/59971cc029c0caf29743d0a929bc3fbaafe3bf0b))
+
 ## [0.4.1](https://github.com/victorolvr/agent-eval-skills/compare/v0.4.0...v0.4.1) (2026-12-13)
 
 

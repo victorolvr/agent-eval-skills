@@ -1,6 +1,6 @@
 {
   "name": "agent-eval",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Quality engineering for LLM agents and Agent Skills: offline designed experiments and judge calibration (DOE + MSA) plus production observability, SPC drift monitoring, and continuous eval loops (Hooks + OpenTelemetry).",
   "author": {
     "name": "Victor Oliveira Gonçalves",
