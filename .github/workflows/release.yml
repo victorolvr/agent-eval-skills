@@ -1,0 +1,54 @@
+name: release
+
+# Every push to main runs release-please. When there are feat or fix commits since the last release, it
+# opens a PR "release X.Y.Z" with the new version and the changelog; this job merges that PR and calls
+# release-please again, which then creates the tag vX.Y.Z and the GitHub Release.
+#
+# The merge uses GITHUB_TOKEN, and events from that token do not trigger workflows, so the merge does not
+# run this workflow a second time. That is why the second release-please call lives in this job.
+#
+# If the merge step fails, the PR stays open; merging it by hand runs this workflow and creates the release.
+#
+# Versions follow Conventional Commits: fix -> patch, feat -> minor (also for breaking changes while the
+# version is below 1.0.0). Other types (docs, chore, ci, test, refactor) do not release.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    outputs:
+      created: ${{ steps.release.outputs.release_created || steps.rp.outputs.release_created }}
+      tag: ${{ steps.release.outputs.tag_name || steps.rp.outputs.tag_name }}
+    steps:
+      - id: rp
+        uses: googleapis/release-please-action@v5
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+          target-branch: main
+
+      - name: Merge the release PR
+        if: steps.rp.outputs.prs_created == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ fromJSON(steps.rp.outputs.pr).number }}
+        run: gh pr merge "$PR" --merge --repo "$GITHUB_REPOSITORY"
+
+      - id: release
+        if: steps.rp.outputs.prs_created == 'true'
+        uses: googleapis/release-please-action@v5
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+          target-branch: main
