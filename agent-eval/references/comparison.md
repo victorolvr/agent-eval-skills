@@ -9,6 +9,8 @@ about what a skill does once loaded, pin the skill so activation does not mix in
 - Assertions
 - Metrics
 - Regression checks across releases
+- Baseline: run it alongside, or reuse a stored one?
+- The gate: approve, reject, or not decided
 - Pitfalls
 
 ## Arms
@@ -80,12 +82,74 @@ release against a baseline:
   "2 of 3". A case that truly succeeds 70% of the time fails a 2-of-3 gate 22% of the time, so a gate built
   from per-case verdicts flags noise. Use per-case results to *find* what to look at: a case that went from
   3/3 to 0/3 is worth reading; one that went from 2/3 to 1/3 probably is not.
+- **Run the baseline in the same round** (next section) and **give the gate three outcomes** (the one after).
 - **Prove the check can fail.** Run it on the code before a known fix; it must catch the known defect in most
   replicas, or the check proves nothing.
 - Record commit, model id, cost and both rates per run; the first run is the baseline.
 
+## Baseline: run it alongside, or reuse a stored one?
+
+A release check compares the candidate with what is in production. There are two ways to get the production
+numbers, and they are not equivalent.
+
+- **Concurrent baseline (prefer it).** Each round runs production and candidate on the same cases, on the
+  same day, with the same model id. Whatever else moved since the last round (the provider updated the model
+  behind the id, a tool's recorded responses were refreshed, cases were added) hits both arms and cancels in
+  the paired difference. It doubles the runs; at replay prices that is usually a few dollars.
+- **Stored baseline.** Reuse the numbers from the round that evaluated the production version. Cheaper, and
+  the only option when the old version can no longer be run. The difference now mixes the change under test
+  with everything else that changed in between, and the cases must be exactly the same set. If you use it,
+  rerun a small sentinel subset of the baseline to check it still reproduces, and say in the report that the
+  baseline is historical.
+
+How to run both arms depends on what changed. A configuration change (instructions, a skill, the model of a
+mode) runs both arms from the same code with only the configuration swapped. A code change needs the runner to
+execute two checkouts (production tag and candidate branch) over the same case packages; plan for that when
+writing the runner.
+
+Cases also age. Cases that were used to diagnose and fix a defect are *tuning* cases: the current version was
+shaped by looking at them, so passing them is expected and says little about new requests. Keep a second set of
+fresh cases nobody has opened to guide a fix (collected periodically from production), report the two sets
+apart, and move a case to the tuning set the day someone opens it to change instructions or code. Tuning set
+fine and fresh set worse is the signature of a fix made to measure.
+
+## The gate: approve, reject, or not decided
+
+"The interval includes zero" is not approval. With few cases the interval is wide, and it includes zero for
+almost any change, good or bad. A gate that approves whenever no regression is *detected* approves most
+regressions it is too small to see. Give the gate three outcomes and a margin fixed beforehand: the largest
+worsening the owners accept without blocking.
+
+| Verdict | Rule, on the paired difference candidate minus baseline (95% interval) |
+|---|---|
+| **Reject** | the whole interval is on the worse side of zero |
+| **Approve** | the interval rules out a worsening larger than the margin |
+| **Not decided** | anything else |
+
+- Apply the rule to **each error separately** (for an agent that acts: failing to act when the request was
+  complete, and acting when it should have asked), each with its own margin. The error that can reach a
+  customer gets the tighter one. Choosing the margins is a governance decision; propose numbers and have the
+  owners confirm them before the first measured round.
+- **Not decided is an honest result, and with few cases the most common one.** The report then says what size
+  of worsening the round does rule out, and lists the cases that flipped (3/3 to 0/3 or the reverse) for a
+  person to read and decide. Do not convert it to approve or reject by looking for another metric.
+- **Say beforehand what the evaluation can see.** Run `scripts/power_sim.py` for the number of cases you have
+  and put the table in the plan: for example, with 20 cases and 3 replicas a 30-point drop is detected in
+  roughly 70 to 85% of rounds and a 20-point drop in about half, under the variances assumed there. If the
+  owners need to catch smaller regressions, the fix is more cases, and the table says how many.
+- **Missing runs keep the pairing.** A run the replay could not decide (it diverged from the recording) stays
+  out of its case's rate. A case with too few conclusive runs in either arm leaves the comparison in both
+  arms. If many cases leave, or one arm loses clearly more runs than the other, the verdict is Not decided:
+  the arms are no longer being compared on the same cases.
+- **Validate the gate once before trusting it:** compare a version with a known defect against the fixed one.
+  The interval must exclude zero in the right direction. That round also gives the real variance between
+  cases, with which to redo the power table. It validates the instrument, not the agent: the fix was tuned
+  on those cases.
+
 ## Pitfalls
 
+- Reading "no regression detected" as "no regression" when the evaluation could only have seen a large one.
+- A stored baseline compared with a candidate run weeks later, on a model id the provider has since updated.
 - Comparing arms with different tools or instructions and crediting the skill.
 - Mean and standard deviation per arm as the uncertainty: with most assertions stable across replicas, that
   standard deviation measures how different the cases are, not chance.

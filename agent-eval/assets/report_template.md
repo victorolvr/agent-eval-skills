@@ -22,7 +22,8 @@
 conditional effects. Hints labeled as hints.>
 
 ## Verdict against the criterion
-<Met / not met / not settled by this sample, and what follows for the decision.>
+<Approve / reject / not decided, by the rule fixed beforehand. If not decided: the size of worsening this
+round rules out, the cases that flipped, and who reads them.>
 
 ## What this does not show
 <Model, catalog or period it does not cover; quality dimensions the assertions do not measure; judge or

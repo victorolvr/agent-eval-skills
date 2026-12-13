@@ -22,6 +22,10 @@ Read the interval, not only whether it crosses zero:
   (-6.7 to +7.3)" means a gain above about 7 points is implausible. That is useful for a decision;
 - very wide: the evaluation was too small to decide; more *cases* is the fix.
 
+For a release decision, compare the interval with a margin fixed beforehand instead of with zero alone:
+approve when it rules out a worsening larger than the margin, reject when it lies wholly on the worse side,
+and otherwise report "not decided" (`comparison.md`, "The gate").
+
 The scripts print the difference in percentage points of the rate (sensitivity, false alarm, share of
 assertions met): the scale people decide on.
 

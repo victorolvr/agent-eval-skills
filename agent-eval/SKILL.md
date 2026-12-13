@@ -12,7 +12,7 @@ description: >-
   não ativa", "o agente piorou?").
 compatibility: Python 3.10+ (uv recommended) for the scripts; Claude Code CLI for the bundled runners; R with lme4 only for the optional glmm.R.
 metadata:
-  version: "0.2"
+  version: "0.3"
 ---
 
 # Agent eval
@@ -42,7 +42,9 @@ Before any run, settle these four points with the user and write them down. Most
    design where 20 requests answer the question. State the level and the reason.
 4. **The acceptance criterion, fixed now.** For example: "adopt B if sensitivity rises and the false-alarm
    interval excludes an increase above 5 points"; "keep the judge if kappa against the person is at least 0.61".
-   A criterion chosen after seeing the data fits the data.
+   A criterion chosen after seeing the data fits the data. For a release gate, fix the margin too (the
+   largest worsening accepted without blocking) and allow a third outcome, "not decided":
+   `references/comparison.md` has the rule.
 
 ## Measure the current state before changing anything
 
@@ -152,3 +154,4 @@ assertions) are in `assets/examples/`.
 - Crediting a skill for a change that came from a neighbour's description, or from a model swap.
 - Trusting a judge because it is consistent.
 - Tuning on the cases that will confirm the result.
+- Approving a release because no regression was detected, with an evaluation too small to detect one.
