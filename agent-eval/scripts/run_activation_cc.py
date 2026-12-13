@@ -29,6 +29,7 @@ import csv
 import json
 import random
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -62,13 +63,34 @@ READ_ONLY_SHELL = {"ls", "cat", "head", "tail", "grep", "rg", "find", "tree", "w
 
 
 def is_read_only(command: str) -> bool:
-    if re.search(r"(^|[^2&])>|\btee\b|-delete|-exec|\bsed\s+-i", command):
+    """True when every command in a shell chain only reads. Quoted text (a regex with `|`) stays one token."""
+    try:
+        lexer = shlex.shlex(command, posix=True, punctuation_chars=True)
+        lexer.whitespace_split = True
+        tokens = list(lexer)
+    except ValueError:
         return False
-    for part in re.split(r"&&|\|\||;|\|", command):
-        words = [w for w in part.strip().split() if "=" not in w.split("/")[0] or w.startswith("-")]
-        if words and Path(words[0]).name not in READ_ONLY_SHELL:
+    expect_command, after_redirect = True, False
+    for tok in tokens:
+        if after_redirect:
+            if tok not in ("/dev/null", "1", "2"):
+                return False
+            after_redirect = False
+        elif tok and set(tok) <= set("&|;()"):
+            expect_command = True
+        elif tok[0] in "<>":
+            if "<" in tok:
+                return False
+            after_redirect = True
+        elif expect_command:
+            if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*=.*", tok):
+                continue
+            if Path(tok).name not in READ_ONLY_SHELL:
+                return False
+            expect_command = False
+        elif tok in ("-delete", "-exec", "-execdir", "-ok", "-fprint"):
             return False
-    return True
+    return not after_redirect
 
 
 def skill_of(path: str) -> str:
