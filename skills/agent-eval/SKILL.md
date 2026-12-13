@@ -12,7 +12,7 @@ description: >-
   não ativa", "o agente piorou?").
 compatibility: Python 3.10+ (uv recommended) for the scripts; Claude Code CLI for the bundled runners; R with lme4 only for the optional glmm.R.
 metadata:
-  version: "0.3"
+  version: "0.3.0" # x-release-please-version
 ---
 
 # Agent eval

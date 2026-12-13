@@ -1,0 +1,14 @@
+{
+  "name": "agent-eval-skills",
+  "description": "Agent Skills for evaluating LLM agents and skills with designed experiments and measurement-system analysis.",
+  "owner": {
+    "name": "Victor Oliveira Gonçalves",
+    "url": "https://github.com/victorolvr"
+  },
+  "plugins": [
+    {
+      "name": "agent-eval",
+      "source": "./"
+    }
+  ]
+}

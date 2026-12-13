@@ -6,7 +6,7 @@ analysis (is the grader reliable?).
 
 | Skill | For |
 |---|---|
-| [`agent-eval`](agent-eval/SKILL.md) | Does a skill activate when it should, and only then? Does a change to a skill, prompt, model or harness improve results? Can an LLM judge be trusted? How many cases and runs are enough? |
+| [`agent-eval`](skills/agent-eval/SKILL.md) | Does a skill activate when it should, and only then? Does a change to a skill, prompt, model or harness improve results? Can an LLM judge be trusted? How many cases and runs are enough? |
 
 The skills follow the open [Agent Skills](https://agentskills.io) format and work in Claude Code and other
 agents that implement it. The bundled runners drive Claude Code; for other harnesses the skill describes the
@@ -14,16 +14,44 @@ data contract a runner must write.
 
 ## Install
 
-Claude Code, for every project:
+The repository is one plugin, `agent-eval`, with the skill in `skills/agent-eval/`.
+
+### Claude Code
 
 ```bash
-git clone https://github.com/victorolvr/agent-eval-skills.git
-ln -s "$PWD/agent-eval-skills/agent-eval" ~/.claude/skills/agent-eval
+claude plugin marketplace add victorolvr/agent-eval-skills
+claude plugin install agent-eval@agent-eval-skills
 ```
 
-Or copy `agent-eval/` into a project's `.claude/skills/`. The scripts run with
-[uv](https://docs.astral.sh/uv/) (`uv run agent-eval/scripts/<name>.py --help`), which installs their
-dependencies on the fly; `glmm.R` needs R with `lme4`.
+On Claude Code 2.1.292 or later, one command does both:
+`claude plugin install agent-eval --marketplace victorolvr/agent-eval-skills`. Inside a session, the same
+commands start with `/plugin`. The skill loads as `/agent-eval:agent-eval`.
+
+### OpenAI Codex
+
+```bash
+codex plugin marketplace add victorolvr/agent-eval-skills
+```
+
+Then run `/plugins` in Codex CLI, open the Agent Eval Skills marketplace, install `agent-eval` and start a new
+session.
+
+### Google Antigravity
+
+```bash
+agy plugin install https://github.com/victorolvr/agent-eval-skills
+```
+
+Or, from a clone, `agy plugin install ./agent-eval-skills`. In a CLI session that is already open, run
+`/skills reload`.
+
+### Skill folder only
+
+Without a plugin, copy or link `skills/agent-eval/` into the tool's skills directory: `~/.claude/skills/`
+(Claude Code), `~/.agents/skills/` (Codex) or `~/.gemini/config/skills/` (Antigravity).
+
+The scripts run with [uv](https://docs.astral.sh/uv/) (`uv run skills/agent-eval/scripts/<name>.py --help`),
+which installs their dependencies on the fly; `glmm.R` needs R with `lme4`.
 
 ## Where it comes from
 
@@ -35,7 +63,14 @@ experiments on a company's agent platform (7,800 activation runs over 102 real r
 where the industry's evaluation protocol misleads, and fed a protocol graded by how costly an undetected error
 is. The analysis scripts reproduce the thesis tables from its data.
 
+## Releases
+
+Versions are tagged `vX.Y.Z` and listed on the repository's Releases page, with the history in `CHANGELOG.md`.
+A push to `main` releases on its own when it carries `feat:` or `fix:` commits
+([Conventional Commits](https://www.conventionalcommits.org)): `fix:` bumps the patch number and `feat:` the
+minor one. The version is written to both plugin manifests and to the skill's frontmatter.
+
 ## Status
 
-Draft (0.1). Levels 1 and 3 of the protocol were not measured in the source study; treat their sizes as
+Draft. Levels 1 and 3 of the protocol were not measured in the source study; treat their sizes as
 starting points.

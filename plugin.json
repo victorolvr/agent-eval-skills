@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "agent-eval",
+  "version": "0.3.0",
+  "description": "Design, run and analyze evaluations of LLM agents and Agent Skills that hold up statistically: activation, paired comparisons, judge agreement, sample size.",
+  "author": {
+    "name": "Victor Oliveira Gonçalves",
+    "url": "https://github.com/victorolvr"
+  },
+  "repository": "https://github.com/victorolvr/agent-eval-skills",
+  "keywords": ["evaluation", "evals", "agent-skills", "llm-judge", "design-of-experiments", "statistics"]
+}
